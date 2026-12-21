@@ -37,7 +37,7 @@ uv pip install -e . --python .venv/Scripts/python.exe
 .venv/Scripts/python.exe app.py
 ```
 
-Open **http://127.0.0.1:8000** in your browser.
+Open **[http://127.0.0.1:8000](https://travelbrain-r5ix.onrender.com/)** in your browser.
 
 ## Optional Environment Variables
 
