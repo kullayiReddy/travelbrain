@@ -62,3 +62,27 @@ Copy `.env.example` to `.env` to configure any optional providers:
 - **Trip Builder Drawer** — structured form for origin, destination, dates, duration, travelers, budget, pace, and interest chips
 - **Follow-Up Refinements** — ask follow-up questions on any saved trip (*"Make Day 2 more relaxed and vegetarian-friendly"*)
 - **Export & Themes** — copy Markdown, download `.md`, export JSON, print-friendly view, and Light/Dark mode
+- **MCP Server (`mcp_server.py`)** — exposes TravelBrain's full planner, live listings, route comparison, weather, FX rates, and saved trips over Model Context Protocol (`stdio`)
+
+## MCP Server Setup (Antigravity / Claude Desktop / Cursor)
+
+Run TravelBrain as an MCP server over `stdio`:
+
+```bash
+.venv/Scripts/python.exe mcp_server.py
+```
+
+Example MCP client config:
+
+```json
+{
+  "mcpServers": {
+    "travelbrain": {
+      "command": "C:/path/to/travelbrain/.venv/Scripts/python.exe",
+      "args": ["C:/path/to/travelbrain/mcp_server.py"]
+    }
+  }
+}
+```
+
+Exposed tools include `plan_trip`, `clarify_trip_request`, `compare_routes`, `get_destination_overview`, `get_destination_weather`, `search_live_hotels`, `search_live_attractions_and_dining`, `get_currency_rates`, `reverse_geocode_location`, `list_saved_trips`, `get_saved_trip`, `delete_saved_trip`, and `get_provider_status`, plus resources `travelbrain://trips` and `travelbrain://trip/{trip_id}`.
