@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TravelBrain — Multi-Agent AI Travel Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/css/styles.css?v=3" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="5" r="2.2" />
+              <circle cx="5" cy="17" r="2.2" />
+              <circle cx="19" cy="17" r="2.2" />
+              <path d="M10.7 6.8L6.3 15.2M13.3 6.8l4.4 8.4M7.2 17h9.6" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">TravelBrain</div>
+            <div class="brand-sub">Multi-Agent Planner</div>
+          </div>
+        </div>
+
+        <button class="btn-new-trip" id="newTripBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          New trip
+        </button>
+
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <input type="text" id="tripSearch" placeholder="Search saved trips…" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="sidebar-list-label">Saved Trips</div>
+      <nav class="trip-history" id="tripHistory" aria-label="Saved trips">
+        <div class="history-empty">Your planned trips will appear here.</div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="status-pill" id="settingsBtn" type="button" title="Configure AI providers and API keys">
+          <span class="status-dot" id="statusDot"></span>
+          <div class="status-text">
+            <div class="status-title" id="statusProvider">Connecting…</div>
+            <div class="status-sub" id="statusWeather">Open-Meteo live weather</div>
+          </div>
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09c-.66 0-1.25.4-1.51 1z" />
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="themeToggle" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg id="themeIconMoon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="menuToggle" type="button" aria-label="Open sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <div class="topbar-title-wrap">
+            <h1 class="topbar-title" id="topbarTitle">TravelBrain AI</h1>
+            <span class="badge badge-subtle hidden" id="topbarBadge"></span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <label class="currency-picker" title="Convert all prices using live exchange rates">
+            <select id="currencySelect" aria-label="Display currency">
+              <option value="USD">USD $</option>
+            </select>
+          </label>
+          <div class="topbar-actions hidden" id="exportActions">
+          <button class="btn-ghost" id="copyMdBtn" type="button" title="Copy Markdown">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+            </svg>
+            <span>Copy</span>
+          </button>
+          <button class="btn-ghost" id="downloadMdBtn" type="button" title="Download Markdown">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            <span>.md</span>
+          </button>
+          <button class="btn-ghost" id="downloadJsonBtn" type="button" title="Export JSON">
+            <span>JSON</span>
+          </button>
+          <button class="btn-ghost" id="printBtn" type="button" title="Print / Save PDF">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            <span>Print</span>
+          </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Content -->
+      <div class="workspace" id="workspace">
+        <!-- Welcome / Empty View -->
+        <section class="welcome-view" id="welcomeView">
+          <div class="hero">
+            <div class="hero-pill">
+              <span class="pulse-dot"></span>
+              LangGraph Parallel Multi-Agent System
+            </div>
+            <h2 class="hero-title">Describe your trip.<br />Seven AI agents plan it together.</h2>
+            <p class="hero-sub">
+              TravelBrain coordinates specialized agents for destinations, flights, stays, live weather,
+              activities, and budgeting to craft a complete, realistic itinerary in seconds.
+            </p>
+          </div>
+
+          <!-- Architecture Strip -->
+          <div class="arch-strip" aria-label="Multi-agent architecture">
+            <div class="arch-node">
+              <span class="arch-step">1</span>
+              <span class="arch-label">Destination</span>
+            </div>
+            <span class="arch-arrow">→</span>
+            <div class="arch-fan">
+              <div class="arch-node arch-parallel">Flights</div>
+              <div class="arch-node arch-parallel">Hotels</div>
+              <div class="arch-node arch-parallel">Weather</div>
+              <div class="arch-node arch-parallel">Activities</div>
+            </div>
+            <span class="arch-arrow">→</span>
+            <div class="arch-node">
+              <span class="arch-step">3</span>
+              <span class="arch-label">Itinerary &amp; Budget</span>
+            </div>
+            <span class="arch-arrow">→</span>
+            <div class="arch-node arch-final">
+              <span class="arch-step">4</span>
+              <span class="arch-label">Final Plan</span>
+            </div>
+          </div>
+
+          <!-- Starter Prompts -->
+          <div class="starter-grid">
+            <button class="starter-card" type="button" data-prompt="Plan a 6-day cultural and foodie trip to Kyoto from Mumbai in April for 2 travelers, mid-range budget, balanced pace">
+              <div class="starter-top">
+                <span class="starter-emoji">⛩️</span>
+                <span class="starter-tag">Culture &amp; Food</span>
+              </div>
+              <div class="starter-title">Kyoto in April</div>
+              <div class="starter-desc">6 days · Mumbai → Kyoto · Mid-range · Temples, markets &amp; tea</div>
+            </button>
+
+            <button class="starter-card" type="button" data-prompt="Plan a relaxed 5-day romantic trip to Rome from London in September for 2 people, mid-range budget, art and food">
+              <div class="starter-top">
+                <span class="starter-emoji">🏛️</span>
+                <span class="starter-tag">Classic Europe</span>
+              </div>
+              <div class="starter-title">Rome Getaway</div>
+              <div class="starter-desc">5 days · London → Rome · Balanced · History, piazzas &amp; pasta</div>
+            </button>
+
+            <button class="starter-card" type="button" data-prompt="Plan a 4-day budget beach and heritage trip to Goa from Bengaluru in December for 3 friends, nightlife and coastal food">
+              <div class="starter-top">
+                <span class="starter-emoji">🌴</span>
+                <span class="starter-tag">Budget Escape</span>
+              </div>
+              <div class="starter-title">Goa Coastal Escape</div>
+              <div class="starter-desc">4 days · Bengaluru → Goa · Budget · Beaches, forts &amp; seafood</div>
+            </button>
+
+            <button class="starter-card" type="button" data-prompt="Plan a 7-day scenic trip to Paris from New York in October for 2 travelers, luxury budget, art museums, cafes and hidden gems">
+              <div class="starter-top">
+                <span class="starter-emoji">✨</span>
+                <span class="starter-tag">Luxury City</span>
+              </div>
+              <div class="starter-title">Parisian Autumn</div>
+              <div class="starter-desc">7 days · New York → Paris · Luxury · Museums, bistros &amp; Seine</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Live Agent Execution Panel -->
+        <section class="agent-panel hidden" id="agentPanel">
+          <div class="agent-panel-header" id="agentPanelToggle">
+            <div class="agent-panel-title">
+              <span class="agent-spinner hidden" id="agentSpinner"></span>
+              <span class="agent-check" id="agentCheck">✓</span>
+              <span id="agentPanelHeading">Coordinating 7 TravelBrain agents…</span>
+              <span class="mono muted" id="agentTotalTime"></span>
+            </div>
+            <button class="btn-link" type="button" id="agentExpandBtn">Hide trace</button>
+          </div>
+          <div class="agent-grid" id="agentGrid"></div>
+        </section>
+
+        <!-- Results Workspace -->
+        <section class="results-view hidden" id="resultsView">
+          <!-- KPI Strip -->
+          <div class="kpi-strip" id="kpiStrip"></div>
+
+          <!-- Navigation Tabs -->
+          <div class="tabs-bar" role="tablist" id="tabsBar">
+            <button class="tab-btn active" data-tab="plan" role="tab">Plan</button>
+            <button class="tab-btn" data-tab="itinerary" role="tab">Itinerary</button>
+            <button class="tab-btn" data-tab="flights" role="tab">Flights &amp; Transit</button>
+            <button class="tab-btn" data-tab="hotels" role="tab">Hotels</button>
+            <button class="tab-btn" data-tab="weather" role="tab">Weather</button>
+            <button class="tab-btn" data-tab="activities" role="tab">Activities &amp; Food</button>
+            <button class="tab-btn" data-tab="budget" role="tab">Budget</button>
+          </div>
+
+          <!-- Tab Panels -->
+          <div class="tab-panel active" id="tab-plan"></div>
+          <div class="tab-panel" id="tab-itinerary"></div>
+          <div class="tab-panel" id="tab-flights"></div>
+          <div class="tab-panel" id="tab-hotels"></div>
+          <div class="tab-panel" id="tab-weather"></div>
+          <div class="tab-panel" id="tab-activities"></div>
+          <div class="tab-panel" id="tab-budget"></div>
+
+          <!-- Follow-up Conversation History -->
+          <div class="conversation-log hidden" id="conversationLog"></div>
+        </section>
+      </div>
+
+      <!-- Sticky Composer -->
+      <footer class="composer-wrap">
+        <div class="location-banner hidden" id="locationBanner">
+          <span id="locationBannerText">📍 Live location active</span>
+          <button type="button" class="btn-link" id="clearLocationBtn">Clear</button>
+        </div>
+        <div class="clarify-card hidden" id="clarifyCard"></div>
+        <div class="followup-banner hidden" id="followupBanner">
+          <span id="followupText">Refining active trip</span>
+          <button type="button" class="btn-link" id="detachTripBtn">Start fresh instead</button>
+        </div>
+        <form class="composer" id="composerForm">
+          <button class="composer-icon-btn" id="liveLocationBtn" type="button" title="Use my live GPS location to compare Flight vs Train vs Drive vs Bus">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+              <circle cx="12" cy="12" r="8" stroke-opacity="0.65" />
+            </svg>
+          </button>
+          <button class="composer-icon-btn" id="openBuilderBtn" type="button" title="Open structured Trip Builder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+            </svg>
+          </button>
+          <textarea
+            id="promptInput"
+            rows="1"
+            placeholder="Describe your trip — e.g. 'Plan a 6-day Kyoto trip from Mumbai in April, mid-range budget'"
+          ></textarea>
+          <button class="send-btn" id="sendBtn" type="submit" aria-label="Plan trip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+            </svg>
+          </button>
+        </form>
+        <div class="composer-hint">
+          Live listings from Wikivoyage, Wikipedia, Wikimedia Commons, OpenStreetMap &amp; Open-Meteo. Fare/hotel prices are estimates unless live-quoted.
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Trip Builder Modal -->
+  <div class="modal-overlay hidden" id="builderModal">
+    <div class="modal" role="dialog" aria-labelledby="builderTitle">
+      <div class="modal-header">
+        <div>
+          <h3 id="builderTitle">Structured Trip Builder</h3>
+          <p class="muted">Configure exact preferences and let all 7 agents collaborate.</p>
+        </div>
+        <button class="icon-btn" data-close="builderModal" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label-row">
+              <span>Origin City</span>
+              <button type="button" class="btn-link-sm" id="builderUseLocBtn">Use live GPS</button>
+            </span>
+            <input type="text" id="bOrigin" placeholder="e.g. Mumbai, London, New York" />
+          </label>
+          <label class="field">
+            <span>Destination *</span>
+            <input type="text" id="bDestination" placeholder="e.g. Kyoto, Rome, Goa" />
+          </label>
+          <label class="field">
+            <span>When / Travel Dates</span>
+            <input type="text" id="bDates" placeholder="e.g. April 2027, October" />
+          </label>
+          <label class="field">
+            <span>Duration: <strong id="bDurationLabel">5 days</strong></span>
+            <input type="range" id="bDuration" min="1" max="14" value="5" />
+          </label>
+          <label class="field">
+            <span>Travelers</span>
+            <input type="number" id="bTravelers" min="1" max="12" value="2" />
+          </label>
+          <label class="field">
+            <span>Target Total Budget (USD, optional)</span>
+            <input type="number" id="bBudgetAmount" min="0" step="100" placeholder="Auto-estimated if blank" />
+          </label>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Budget Tier</span>
+          <div class="segmented" id="bTier">
+            <button type="button" data-value="budget">Budget</button>
+            <button type="button" data-value="mid-range" class="active">Mid-range</button>
+            <button type="button" data-value="luxury">Luxury</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Travel Pace</span>
+          <div class="segmented" id="bPace">
+            <button type="button" data-value="relaxed">Relaxed</button>
+            <button type="button" data-value="balanced" class="active">Balanced</button>
+            <button type="button" data-value="packed">Packed</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Interests</span>
+          <div class="chip-group" id="bInterests">
+            <button type="button" class="chip active" data-value="culture">Culture &amp; History</button>
+            <button type="button" class="chip active" data-value="food">Food &amp; Markets</button>
+            <button type="button" class="chip" data-value="nature">Nature &amp; Outdoors</button>
+            <button type="button" class="chip" data-value="beaches">Beaches</button>
+            <button type="button" class="chip" data-value="art">Art &amp; Museums</button>
+            <button type="button" class="chip" data-value="nightlife">Nightlife</button>
+            <button type="button" class="chip" data-value="shopping">Shopping</button>
+            <button type="button" class="chip" data-value="relaxation">Relaxation &amp; Spa</button>
+            <button type="button" class="chip" data-value="hidden gems">Hidden Gems</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="builderComposeBtn" type="button">Write my prompt</button>
+        <button class="btn-primary" id="builderSubmitBtn" type="button">Plan this trip</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay hidden" id="settingsModal">
+    <div class="modal" role="dialog" aria-labelledby="settingsTitle">
+      <div class="modal-header">
+        <div>
+          <h3 id="settingsTitle">AI Providers &amp; Tool Keys</h3>
+          <p class="muted">Optional overrides stored in session memory only — never persisted or echoed back.</p>
+        </div>
+        <button class="icon-btn" data-close="settingsModal" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-status" id="settingsStatusBanner"></div>
+
+        <div class="field-group">
+          <label class="field">
+            <span>Preferred LLM Provider</span>
+            <select id="sProvider">
+              <option value="auto">Auto-detect (OpenRouter → Gemini → Groq → OpenAI → Local)</option>
+              <option value="openrouter">OpenRouter</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="groq">Groq</option>
+              <option value="openai">OpenAI</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>OpenRouter API Key <em class="tag-inline" id="sOpenRouterTag"></em></span>
+            <input type="password" id="sOpenRouterKey" placeholder="sk-or-v1-… (leave blank to keep)" />
+          </label>
+          <label class="field">
+            <span>OpenRouter Model</span>
+            <input type="text" id="sOpenRouterModel" placeholder="openai/gpt-4o-mini" />
+          </label>
+          <label class="field">
+            <span>Google Gemini API Key <em class="tag-inline" id="sGeminiTag"></em></span>
+            <input type="password" id="sGeminiKey" placeholder="Leave blank to keep current" />
+          </label>
+          <label class="field">
+            <span>Gemini Model</span>
+            <input type="text" id="sGeminiModel" placeholder="gemini-2.5-flash" />
+          </label>
+          <label class="field">
+            <span>Groq API Key <em class="tag-inline" id="sGroqTag"></em></span>
+            <input type="password" id="sGroqKey" placeholder="Leave blank to keep current" />
+          </label>
+          <label class="field">
+            <span>Groq Model</span>
+            <input type="text" id="sGroqModel" placeholder="llama-3.3-70b-versatile" />
+          </label>
+          <label class="field">
+            <span>OpenAI API Key <em class="tag-inline" id="sOpenAITag"></em></span>
+            <input type="password" id="sOpenAIKey" placeholder="Leave blank to keep current" />
+          </label>
+          <label class="field">
+            <span>OpenAI Model</span>
+            <input type="text" id="sOpenAIModel" placeholder="gpt-4o-mini" />
+          </label>
+          <label class="field">
+            <span>Tavily Search Key <em class="tag-inline" id="sTavilyTag"></em></span>
+            <input type="password" id="sTavilyKey" placeholder="Optional live web listings &amp; photos" />
+          </label>
+          <label class="field">
+            <span>AviationStack Key <em class="tag-inline" id="sAviationTag"></em></span>
+            <input type="password" id="sAviationKey" placeholder="Optional airline data" />
+          </label>
+          <label class="field">
+            <span>OpenWeather Key <em class="tag-inline" id="sOpenWeatherTag"></em></span>
+            <input type="password" id="sOpenWeatherKey" placeholder="Optional (free Open-Meteo active)" />
+          </label>
+          <label class="field toggle-field">
+            <span>OpenRouter Web Search Plugin</span>
+            <label class="checkbox-row">
+              <input type="checkbox" id="sOpenRouterWebSearch" />
+              <span>Enable live web plugin (extra OpenRouter cost)</span>
+            </label>
+          </label>
+        </div>
+
+        <div class="settings-error hidden" id="settingsError"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="settingsResetBtn" type="button">Reset session keys</button>
+        <button class="btn-primary" id="settingsSaveBtn" type="button">Save settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="/static/js/markdown.js?v=3"></script>
+  <script src="/static/js/app.js?v=3"></script>
+</body>
+</html>
